@@ -38,6 +38,15 @@ That second message breaks the isolation scammers depend on ("don't tell anyone,
 
 Bot commands: `/start`, `/add`, `/list`, `/remove`, `/callme`, `/login`, `/help`.
 
+### A real test call
+
+The family member subscribes to "Papa" in the bot. Papa then merges FraudPakad into a call where the caller runs a
+"wrong UPI transfer, please return" script. About a minute into the call, the family member gets this alert:
+
+<p align="center"><img src="docs/telegram-alert.png" alt="FraudPakad Telegram bot: onboarding, protecting Papa, then a live scam alert for a UPI refund scam" width="640"></p>
+
+<sub>Phone numbers blurred.</sub>
+
 ---
 
 ## Architecture
