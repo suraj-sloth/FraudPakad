@@ -17,6 +17,11 @@
 - **Built for India's languages.** Uses **Sarvam AI** (`saaras:v4` speech-to-text for Hindi and code-mixed Hinglish, and
   the `sarvam-105b` LLM as the scam classifier). Live call transcription runs through Twilio's speech engines,
   Deepgram by default with Google speech recognition as a config switch.
+- **Self-hosted on a thin client, with very low resource use.** The live demo runs on an old thin client at home,
+  next to another web app, exposed through Tailscale Funnel. There's no cloud server, no GPU and no audio processing on the box.
+  Twilio handles the call and transcription, and Sarvam handles the LLM.
+  FraudPakad itself is one small Python process (FastAPI + SQLite) that only moves text and sends Telegram messages.
+  That makes it cheap to run for a whole family, a housing society or an NGO.
 - **Next: WhatsApp voice and video calls.** Most "digital arrest" scams now happen on WhatsApp video.
   The same intent engine works on any audio, so the next step is a WhatsApp bridge, plus liveness challenges for video.
 
