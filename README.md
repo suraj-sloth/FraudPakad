@@ -2,6 +2,26 @@
 
 **Scam call? Add us to the call.**
 
+<p align="center"><img src="docs/telegram-alert.png" alt="FraudPakad Telegram bot: onboarding, protecting Papa, then a live scam alert for a UPI refund scam" width="640"></p>
+<p align="center"><sub>A real test call: Papa merges FraudPakad in, and his child gets a scam alert on Telegram about a minute later. Phone numbers blurred.</sub></p>
+
+## Why FraudPakad
+
+- **A cloned or morphed voice doesn't help the scammer. We catch the *intent*, not the voice.**
+  Deepfake detectors chase audio artifacts, and voice cloning gets better every month. A scam *script* stays the same:
+  urgency, fear, secrecy, "pay now". FraudPakad reads what the caller is trying to make you do,
+  so a perfect clone of your son's voice asking for an urgent UPI transfer still gets flagged.
+- **Nothing to install, built for scared parents.** If you can add a family member to a call, you can use FraudPakad: *Add call → Merge*.
+- **Family gets told in real time.** Scammers win by isolating the victim ("don't tell anyone, stay on the line").
+  FraudPakad sends the family a Telegram alert *during* the call.
+- **Built for India's languages.** Uses **Sarvam AI** (`saaras:v4` speech-to-text for Hindi and code-mixed Hinglish, and
+  the `sarvam-105b` LLM as the scam classifier). Live call transcription runs through Twilio's speech engines,
+  Deepgram by default with Google speech recognition as a config switch.
+- **Next: WhatsApp voice and video calls.** Most "digital arrest" scams now happen on WhatsApp video.
+  The same intent engine works on any audio, so the next step is a WhatsApp bridge, plus liveness challenges for video.
+
+---
+
 Scammers in India now pose as police, CBI, banks, couriers, and even your own family, using AI-cloned voices.
 They frighten you, keep you on the line, and push you to pay before you can think.
 
@@ -41,11 +61,8 @@ Bot commands: `/start`, `/add`, `/list`, `/remove`, `/callme`, `/login`, `/help`
 ### A real test call
 
 The family member subscribes to "Papa" in the bot. Papa then merges FraudPakad into a call where the caller runs a
-"wrong UPI transfer, please return" script. About a minute into the call, the family member gets this alert:
-
-<p align="center"><img src="docs/telegram-alert.png" alt="FraudPakad Telegram bot: onboarding, protecting Papa, then a live scam alert for a UPI refund scam" width="640"></p>
-
-<sub>Phone numbers blurred.</sub>
+"wrong UPI transfer, please return" script. About a minute into the call, the family member gets the alert shown
+in the screenshot at the top of this page.
 
 ---
 
