@@ -161,7 +161,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest -q tests
 ```
 
-The 44 tests run offline in under a second: Telegram, Twilio and the LLM are replaced with fakes, and each test gets a fresh SQLite DB. They cover:
+The tests run offline in under a second: Telegram, Twilio and the LLM are replaced with fakes, and each test gets a fresh SQLite DB. They cover:
 
 - **Detection:** escalation from 🟡 to 🚨 with exactly one alert per level, the verdict never downgrading,
   safe calls sending nothing, retry after an LLM failure, the 60-line context window, and the end-of-call summary
@@ -170,6 +170,8 @@ The 44 tests run offline in under a second: Telegram, Twilio and the LLM are rep
 - **Auth:** tampered or expired session cookies are rejected, the Telegram Login Widget hash is checked, and login links work once.
 - **Bot:** `/add` with spaced numbers, own versus family contact cards, `/list`, `/remove`, groups ignored, the webhook secret, and call-me limited to your own or watched numbers with a cooldown.
 - **Twilio:** inbound versus call-me direction, the callback secret, and only final transcript text being kept.
+- **Accessibility:** WCAG AA colour contrast for every button and badge, labelled form fields, `lang` set on the page and `lang="hi"` on Hindi text,
+  one `<h1>` with no skipped heading levels, landmarks, valid lists, a titled Telegram login frame, and `/live` updates announced politely without re-rendering every second.
 
 The tests run on every push (GitHub Actions badge at the top of this page).
 

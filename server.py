@@ -603,31 +603,52 @@ async def api_calls(request: Request) -> list[dict]:
     return out
 
 
-LIVE = """<!doctype html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fraud Shield · Live</title>
+LIVE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>FraudPakad · Live calls</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0f1115;color:#e8e8e8;margin:0;padding:24px}
-h1{margin:0 0 16px;font-size:22px}.card{background:#191c22;border-radius:14px;padding:18px;margin-bottom:16px}
-.risk{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:20px}
-.safe{background:#1f7a3f}.suspicious{background:#b8860b}.scam{background:#c0262d}.pending{background:#444}
-.meta{color:#9aa;font-size:14px;margin:8px 0}.flags li{margin:4px 0}a{color:#7cc4ff}
+h1{margin:0;font-size:22px}h2{font-size:17px;margin:12px 0 4px}header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.card{background:#191c22;border-radius:14px;padding:18px;margin-bottom:16px}
+.risk{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:20px;color:#fff}
+.safe{background:#1f7a3f}.suspicious{background:#e0a82e;color:#1a1300}.scam{background:#c0262d}.pending{background:#444}
+.meta{color:#aab3bf;font-size:14px;margin:8px 0}.flags li{margin:4px 0}
+a{color:#7cc4ff;text-decoration:underline;display:inline-block;padding:10px 4px}
+:focus-visible{outline:3px solid #ffd166;outline-offset:3px;border-radius:6px}
 .tx{font-family:ui-monospace,monospace;font-size:13px;color:#bbb;white-space:pre-wrap;margin-top:10px}
 .advice{font-size:18px;margin-top:10px}
-</style></head><body><h1>🛡️ Fraud Shield · live calls <a style="font-size:14px" href="/me">my numbers</a></h1>
-<div id="calls">Waiting for calls…</div>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style></head><body>
+<header><h1><span aria-hidden="true">🛡️</span> FraudPakad · live calls</h1><nav aria-label="Account"><a href="/me">My numbers</a></nav></header>
+<main id="calls" aria-busy="false"><p>Waiting for calls…</p></main>
+<div id="announce" class="sr" role="status" aria-live="polite"></div>
 <script>
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last='', risks={};
 async function tick(){
-  const calls=await (await fetch('/api/calls'+location.search)).json();
+  let calls;
+  try{calls=await (await fetch('/api/calls'+location.search)).json();}catch(e){return;}
   if(!calls.length) return;
+  // Re-render only when something other than the seconds counter changed, so screen readers aren't flooded
+  const key=JSON.stringify(calls.map(c=>[c.sid,c.status,c.verdict,c.alerted,c.transcript]));
+  const news=[];
+  for(const c of calls){const r=c.verdict?c.verdict.risk:'pending';
+    if(risks[c.sid]&&risks[c.sid]!==r) news.push(`Call from ${c.caller} is now ${r}`); risks[c.sid]=r;}
+  if(news.length) document.getElementById('announce').textContent=news.join('. ');
+  if(key===last){
+    calls.forEach(c=>{const el=document.getElementById('t-'+c.sid); if(el) el.textContent=c.seconds+'s';});
+    return;
+  }
+  last=key;
   document.getElementById('calls').innerHTML=calls.map(c=>{
     const v=c.verdict, r=v?v.risk:'pending';
-    return `<div class="card"><span class="risk ${r}">${r.toUpperCase()}</span>
-      <div class="meta">${esc(c.caller)} · ${c.status} · ${c.seconds}s · alerted: ${c.alerted}</div>
-      ${v?`<div><b>${esc(v.scam_type)}</b></div><ul class="flags">${v.red_flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-      <div class="advice">${esc(v.victim_advice_hi)}<br>${esc(v.victim_advice_en)}</div>
-      ${v.scammer_roast?`<div class="advice">🔥 ${esc(v.scammer_roast)}</div>`:''}`:''}
-      <div class="tx">${c.transcript.map(esc).join('\\n')}</div></div>`}).join('');
+    return `<article class="card" aria-labelledby="h-${esc(c.sid)}"><h2 id="h-${esc(c.sid)}">Call from ${esc(c.caller)}</h2>
+      <span class="risk ${r}">${r.toUpperCase()}</span>
+      <div class="meta">${esc(c.status)} · <span id="t-${esc(c.sid)}">${c.seconds}s</span> · alerted: ${esc(c.alerted)}</div>
+      ${v?`<div><b>${esc(v.scam_type)}</b></div><ul class="flags" aria-label="Red flags">${v.red_flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      <div class="advice"><span lang="hi">${esc(v.victim_advice_hi)}</span><br>${esc(v.victim_advice_en)}</div>
+      ${v.scammer_roast?`<div class="advice"><span aria-hidden="true">🔥</span> ${esc(v.scammer_roast)}</div>`:''}`:''}
+      <details open><summary>Transcript</summary><div class="tx">${c.transcript.map(esc).join('\\n')}</div></details></article>`}).join('');
 }
 setInterval(tick,1000);tick();
 </script></body></html>"""

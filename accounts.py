@@ -458,23 +458,28 @@ async def logout() -> Response:
 
 CSS = """
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#0f1115;color:#eceff4;margin:0}
-main{max-width:760px;margin:0 auto;padding:28px 20px 60px}a{color:#7cc4ff}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}a{color:#7cc4ff;text-decoration:underline;text-underline-offset:2px}
+:focus-visible{outline:3px solid #ffd166;outline-offset:3px;border-radius:6px}main:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:8px;background:#ffd166;color:#111;padding:10px 14px;border-radius:8px;z-index:9}.skip:focus{left:8px}
+h3{font-size:18px;margin:0 0 6px}ol.steps{list-style:none;margin:14px 0}
+.tap{display:inline-block;padding:10px 8px;min-height:44px}
 h1{font-size:34px;margin:8px 0 6px}h2{font-size:22px;margin:28px 0 10px}.sub{color:#aab;font-size:18px;line-height:1.5}
 .card{background:#191c22;border-radius:16px;padding:20px;margin:14px 0}
 .steps{display:grid;gap:12px}.step{display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.45}
 .n{flex:none;width:36px;height:36px;border-radius:50%;background:#2563eb;display:grid;place-items:center;font-weight:700}
-.btn{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;padding:14px 22px;border-radius:12px;
+.btn{display:inline-block;background:#176f9e;color:#fff;text-decoration:none;min-height:44px;padding:14px 22px;border-radius:12px;
 font-size:18px;font-weight:600;border:0;cursor:pointer}.btn.red{background:#c0262d}.btn.gray{background:#333a45}
 .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #2a2f38}
-input{background:#0f1115;color:#eee;border:1px solid #333a45;border-radius:10px;padding:12px;font-size:17px;width:100%}
-form.add{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:12px}.muted{color:#8a93a3}
+label{display:grid;gap:6px;font-size:15px;color:#c5cbd6}input{background:#0f1115;color:#eee;border:1px solid #6b7380;border-radius:10px;padding:12px;font-size:17px;width:100%}
+form.add{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:12px;align-items:end}@media(max-width:560px){form.add{grid-template-columns:1fr}}.muted{color:#8a93a3}
 .big{font-size:28px;font-weight:700;letter-spacing:.5px}
 .brand{font-size:20px;font-weight:800;letter-spacing:.3px}.ico{font-size:30px;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}
 code{background:#0f1115;border:1px solid #333a45;border-radius:6px;padding:1px 6px;font-size:.92em}
 .tg{background:#1e2c3a;border-radius:16px 16px 16px 4px;padding:14px 16px;line-height:1.5;font-size:15px}
 .tg.red{background:#3a1e22}.tgh{font-weight:700;margin-bottom:6px;font-size:13px;color:#9fc3e6}.tg.red .tgh{color:#f0a3a8}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:#191c22;border:1px solid #2a2f38;border-radius:999px;padding:8px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips li{background:#191c22;border:1px solid #2a2f38;border-radius:999px;padding:8px 12px;font-size:15px}
 .soon{display:inline-block;background:#2563eb33;color:#8ab4ff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:8px}.help{background:#2a1416;border:1px solid #5c2328}
 """
 
@@ -482,8 +487,10 @@ code{background:#0f1115;border:1px solid #333a45;border-radius:6px;padding:1px 6
 def page(title: str, body: str) -> str:
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-        f"<style>{CSS}</style></head><body><main>{body}</main></body></html>"
+        f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">'
+        f'<meta name="description" content="FraudPakad: merge us into a suspicious call and we warn you and your family on Telegram.">'
+        f"<title>{html.escape(title)}</title><style>{CSS}</style></head>"
+        f'<body><a class="skip" href="#main">Skip to content</a><main id="main" tabindex="-1">{body}</main></body></html>'
     )
 
 
@@ -493,11 +500,11 @@ def number_block() -> str:
 
 
 def steps_block() -> str:
-    return """<div class="card steps">
-<div class="step"><div class="n">1</div><div>Suspicious call? Police, CBI, bank, courier, “digital arrest”, asking for money or OTP.<br><span class="muted">शक वाली कॉल आए</span></div></div>
-<div class="step"><div class="n">2</div><div>Tap <b>Add call</b>, dial the Fraud Shield number, tap <b>Merge</b>. Keep talking normally.<br><span class="muted">“Add call” → नंबर मिलाएँ → “Merge”</span></div></div>
-<div class="step"><div class="n">3</div><div>We listen silently. If it's a scam, <b>you and your family</b> get a Telegram alert in seconds.<br><span class="muted">फ्रॉड हुआ तो आपको और परिवार को तुरंत मैसेज</span></div></div>
-</div>"""
+    return """<ol class="card steps">
+<li class="step"><span class="n" aria-hidden="true">1</span><div>Suspicious call? Police, CBI, bank, courier, “digital arrest”, asking for money or OTP.<br><span class="muted" lang="hi">शक वाली कॉल आए</span></div></li>
+<li class="step"><span class="n" aria-hidden="true">2</span><div>Tap <b>Add call</b>, dial the Fraud Shield number, tap <b>Merge</b>. Keep talking normally.<br><span class="muted" lang="hi">“Add call” → नंबर मिलाएँ → “Merge”</span></div></li>
+<li class="step"><span class="n" aria-hidden="true">3</span><div>We listen silently. If it's a scam, <b>you and your family</b> get a Telegram alert in seconds.<br><span class="muted" lang="hi">फ्रॉड हुआ तो आपको और परिवार को तुरंत मैसेज</span></div></li>
+</ol>"""
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -507,16 +514,17 @@ async def landing(request: Request) -> Response:
     bot = BOT["username"]
     widget = (
         f'<script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="{bot}" '
-        f'data-size="large" data-radius="12" data-auth-url="/auth/telegram" data-request-access="write"></script>'
+        f'data-size="large" data-radius="12" data-auth-url="/auth/telegram" data-request-access="write" '
+        f'onload="document.querySelectorAll(\'iframe[id^=telegram-login]\').forEach(f=>f.title=\'Log in with Telegram\')"></script>'
         if bot else ""
     )
     num = html.escape(config.FRAUD_SHIELD_NUMBER or "the Fraud Shield number")
     b = html.escape(bot)
     body = f"""
-<div class="row" style="border:0"><div class="brand">🛡️ FraudPakad</div>
-<a class="btn" style="padding:10px 16px;font-size:16px" href="https://t.me/{bot}?start=login">Log in with Telegram</a></div>
-<div class="card" style="text-align:center">{widget}
-<div class="muted" style="margin-top:8px">or <a href="https://t.me/{bot}?start=login">get a login link from @{b}</a></div></div>
+<header class="row" style="border:0"><div class="brand"><span aria-hidden="true">🛡️</span> FraudPakad</div>
+<a class="btn" style="padding:10px 16px;font-size:16px" href="https://t.me/{bot}?start=login">Log in with Telegram</a></header>
+<section class="card" style="text-align:center" aria-label="Log in">{widget}
+<div class="muted" style="margin-top:8px">or <a href="https://t.me/{bot}?start=login">get a login link from @{b}</a></div></section>
 
 <h1>Scam call? Add us to the call.</h1>
 <p class="sub">Fraudsters pose as police, CBI, banks, even your own son, now with <b>AI-cloned voices</b>.
@@ -529,54 +537,49 @@ spot the scam script, and warn <b>you and your family</b> on Telegram in seconds
 
 <h2>Two ways to add us</h2>
 <div class="grid">
-<div class="card"><div class="ico">☎️</div><b>You dial us</b><p class="muted">On the suspicious call: <b>Add call</b> → dial {num} → <b>Merge</b>.
+<div class="card"><div class="ico" aria-hidden="true">☎️</div><h3>You dial us</h3><p class="muted">On the suspicious call: <b>Add call</b> → dial {num} → <b>Merge</b>.
 Works on any phone, no app.</p></div>
-<div class="card"><div class="ico">📞</div><b>We call you</b><p class="muted">Tap <b>“Call me now”</b> in @{b} (or <code>/callme</code>).
+<div class="card"><div class="ico" aria-hidden="true">📞</div><h3>We call you</h3><p class="muted">Tap <b>“Call me now”</b> in @{b} (or <code>/callme</code>).
 Your phone rings: answer, tap <b>Merge</b>. Easiest for parents.</p></div>
 </div>
 
 <h2>Protect your parents in 2 minutes</h2>
-<div class="card steps">
-<div class="step"><div class="n">1</div><div>Open <a href="https://t.me/{bot}?start=web">@{b}</a> and tap <b>Start</b>. Tap <b>📱 Share my number</b>.</div></div>
-<div class="step"><div class="n">2</div><div>Add a parent: <code>/add 98765 43210 Papa</code>, or just <b>send their contact card</b> (📎 → Contact).
-You can also add them on your dashboard after logging in.</div></div>
-<div class="step"><div class="n">3</div><div>Save <b>{num}</b> in their phone as <b>“FraudPakad”</b> and show them: <i>Add call → FraudPakad → Merge</i>.</div></div>
-<div class="step"><div class="n">4</div><div>That's it. If Papa is ever on a scam call and merges us in, <b>your</b> phone buzzes immediately so you can call him and break the spell.</div></div>
-</div>
+<ol class="card steps">
+<li class="step"><span class="n" aria-hidden="true">1</span><div>Open <a href="https://t.me/{bot}?start=web">@{b}</a> and tap <b>Start</b>. Tap <b>📱 Share my number</b>.</div></li>
+<li class="step"><span class="n" aria-hidden="true">2</span><div>Add a parent: <code>/add 98765 43210 Papa</code>, or just <b>send their contact card</b> (📎 → Contact).
+You can also add them on your dashboard after logging in.</div></li>
+<li class="step"><span class="n" aria-hidden="true">3</span><div>Save <b>{num}</b> in their phone as <b>“FraudPakad”</b> and show them: <i>Add call → FraudPakad → Merge</i>.</div></li>
+<li class="step"><span class="n" aria-hidden="true">4</span><div>That's it. If Papa is ever on a scam call and merges us in, <b>your</b> phone buzzes immediately so you can call him and break the spell.</div></li>
+</ol>
 
 <h2>What lands on Telegram</h2>
 <div class="grid">
-<div class="tg"><div class="tgh">🟡 Heads-up · to family</div>Papa (+91 98765 43210) is on a call with some warning signs.
+<div class="tg"><h3 class="tgh"><span aria-hidden="true">🟡</span> Heads-up · to family</h3>Papa (+91 98765 43210) is on a call with some warning signs.
 The caller claims to be from customs and mentions a seized parcel.<br><br><i>We're still listening…</i></div>
-<div class="tg red"><div class="tgh">🚨 Scam alert · to family</div>Papa is on a likely <b>SCAM</b> call RIGHT NOW.<br>Type: Digital arrest (fake CBI)<br>
+<div class="tg red"><h3 class="tgh"><span aria-hidden="true">🚨</span> Scam alert · to family</h3>Papa is on a likely <b>SCAM</b> call RIGHT NOW.<br>Type: Digital arrest (fake CBI)<br>
 • Threatens arrest • Demands ₹50,000 “verification” • Says “don't tell anyone”<br><br>
-🔥 <i>CBI officer jo UPI pe bail leta hai? Bhai, script toh update kar le 😂</i><br><br>👉 Call Papa now and ask him to hang up.</div>
-<div class="tg"><div class="tgh">🔴 To the person on the call</div>यह फ्रॉड कॉल है। फोन काटें, पैसे या OTP न दें।<br><br>
+<span aria-hidden="true">🔥</span> <i lang="hi-Latn">CBI officer jo UPI pe bail leta hai? Bhai, script toh update kar le 😂</i><br><br>👉 Call Papa now and ask him to hang up.</div>
+<div class="tg"><h3 class="tgh"><span aria-hidden="true">🔴</span> To the person on the call</h3><span lang="hi">यह फ्रॉड कॉल है। फोन काटें, पैसे या OTP न दें।</span><br><br>
 This is a scam. Real police never arrest on a phone call. Hang up and call 1930.</div>
 </div>
 
 <h2>What we catch</h2>
-<div class="chips">
-<span>🚔 “Digital arrest” / fake CBI, ED, police</span><span>📦 FedEx/courier parcel with drugs</span>
-<span>📵 TRAI “SIM will be blocked”</span><span>🏦 KYC / bank account frozen</span><span>⚡ Electricity cut tonight</span>
-<span>💸 “Wrong UPI transfer, please return”</span><span>🗣️ AI voice-clone “family emergency”</span>
-<span>📈 Investment / task scams</span><span>🧑‍💻 AnyDesk / screen-share requests</span>
-</div>
+<ul class="chips" style="list-style:none;padding:0" aria-label="Scam types we catch"><li><span aria-hidden="true">🚔</span> “Digital arrest” / fake CBI, ED, police</li><li><span aria-hidden="true">📦</span> FedEx/courier parcel with drugs</li><li><span aria-hidden="true">📵</span> TRAI “SIM will be blocked”</li><li><span aria-hidden="true">🏦</span> KYC / bank account frozen</li><li><span aria-hidden="true">⚡</span> Electricity cut tonight</li><li><span aria-hidden="true">💸</span> “Wrong UPI transfer, please return”</li><li><span aria-hidden="true">🗣️</span> AI voice-clone “family emergency”</li><li><span aria-hidden="true">📈</span> Investment / task scams</li><li><span aria-hidden="true">🧑‍💻</span> AnyDesk / screen-share requests</li></ul>
 <p class="muted">Hindi, English and Hinglish today. Real-time speech-to-text plus an Indian-language LLM (Sarvam) reads the
 <b>script</b>, not just the voice, so it still works when the deepfake is perfect.</p>
 
 <h2>Roadmap</h2>
 <div class="grid">
-<div class="card"><span class="soon">Next</span><b>WhatsApp voice &amp; video calls</b><p class="muted">Add FraudPakad as a participant in a
+<div class="card"><span class="soon">Next</span><h3>WhatsApp voice &amp; video calls</h3><p class="muted">Add FraudPakad as a participant in a
 WhatsApp group call. Most “digital arrest” scams happen on WhatsApp video with a fake police station backdrop.</p></div>
-<div class="card"><span class="soon">Next</span><b>Deepfake liveness challenges</b><p class="muted">On video calls we prompt you to ask the caller:
+<div class="card"><span class="soon">Next</span><h3>Deepfake liveness challenges</h3><p class="muted">On video calls we prompt you to ask the caller:
 “turn your head sideways”, “wave your hand in front of your face”, “hum low to high”. Real-time face swaps and voice clones break on exactly these.</p></div>
-<div class="card"><span class="soon">Next</span><b>Indian number, no ISD</b><p class="muted">A TRAI-compliant Indian number, so merging us in is a normal local call.</p></div>
-<div class="card"><span class="soon">Planned</span><b>22 Indian languages</b><p class="muted">Tamil, Telugu, Bengali, Marathi and more via Sarvam's Indic speech models.</p></div>
-<div class="card"><span class="soon">Planned</span><b>Voice-clone signals</b><p class="muted">DSP checks on pitch and formant smearing, vocoder artifacts and missing breath noise, as an extra hint on top of the script analysis.</p></div>
-<div class="card"><span class="soon">Planned</span><b>Report in one tap</b><p class="muted">Send the scammer's number to Sanchar Saathi (Chakshu) and prefill a cybercrime.gov.in complaint from the call summary.</p></div>
-<div class="card"><span class="soon">Planned</span><b>Family groups</b><p class="muted">Alert a whole family Telegram group, with a “who's calling Papa?” button so nobody calls him at the same time.</p></div>
-<div class="card"><span class="soon">Planned</span><b>Android “Shield this call”</b><p class="muted">One button on the in-call screen that merges FraudPakad automatically.</p></div>
+<div class="card"><span class="soon">Next</span><h3>Indian number, no ISD</h3><p class="muted">A TRAI-compliant Indian number, so merging us in is a normal local call.</p></div>
+<div class="card"><span class="soon">Planned</span><h3>22 Indian languages</h3><p class="muted">Tamil, Telugu, Bengali, Marathi and more via Sarvam's Indic speech models.</p></div>
+<div class="card"><span class="soon">Planned</span><h3>Voice-clone signals</h3><p class="muted">DSP checks on pitch and formant smearing, vocoder artifacts and missing breath noise, as an extra hint on top of the script analysis.</p></div>
+<div class="card"><span class="soon">Planned</span><h3>Report in one tap</h3><p class="muted">Send the scammer's number to Sanchar Saathi (Chakshu) and prefill a cybercrime.gov.in complaint from the call summary.</p></div>
+<div class="card"><span class="soon">Planned</span><h3>Family groups</h3><p class="muted">Alert a whole family Telegram group, with a “who's calling Papa?” button so nobody calls him at the same time.</p></div>
+<div class="card"><span class="soon">Planned</span><h3>Android “Shield this call”</h3><p class="muted">One button on the in-call screen that merges FraudPakad automatically.</p></div>
 </div>
 
 <h2>Privacy</h2>
@@ -584,8 +587,8 @@ WhatsApp group call. Most “digital arrest” scams happen on WhatsApp video wi
 duration of the call and aren't stored. We keep only your Telegram ID and the numbers you choose to protect.
 Delete them any time with <code>/remove</code>.</p></div>
 
-<div class="card help"><b>Already paid a scammer?</b> Call <b>1930</b> immediately (National Cyber Crime Helpline) or report at
-<a href="https://cybercrime.gov.in">cybercrime.gov.in</a>. The first hour matters most.</div>
+<aside class="card help" aria-label="Already paid a scammer?"><b>Already paid a scammer?</b> Call <a href="tel:1930"><b>1930</b></a> immediately (National Cyber Crime Helpline) or report at
+<a href="https://cybercrime.gov.in">cybercrime.gov.in</a>. The first hour matters most.</aside>
 <p style="text-align:center;margin-top:24px"><a class="btn" href="https://t.me/{bot}?start=web">Start protecting your family → @{b}</a></p>"""
     return HTMLResponse(page("FraudPakad: scam call? Add us to the call", body))
 
@@ -599,33 +602,33 @@ async def me(request: Request, msg: str = "") -> Response:
     ws = list_watches(chat_id)
     bot = BOT["username"]
     own = (
-        f'<div class="row"><div>📱 <b>You</b><br><span class="muted">{html.escape(u["phone"])}</span></div><div class="muted">calm advice to you</div></div>'
+        f'<div class="row"><div><span aria-hidden="true">📱</span> <b>You</b><br><span class="muted">{html.escape(u["phone"])}</span></div><div class="muted">calm advice to you</div></div>'
         if u and u["phone"]
-        else f'<div class="row"><div>📱 <b>Your number</b><br><span class="muted">Not added yet. Open <a href="https://t.me/{bot}">@{html.escape(bot)}</a> and tap “Share my number”.</span></div></div>'
+        else f'<div class="row"><div><span aria-hidden="true">📱</span> <b>Your number</b><br><span class="muted">Not added yet. Open <a href="https://t.me/{bot}">@{html.escape(bot)}</a> and tap “Share my number”.</span></div></div>'
     )
     rows = "".join(
-        f'<div class="row"><div>👪 <b>{html.escape(w["label"])}</b><br><span class="muted">{html.escape(w["phone"])}</span></div>'
+        f'<div class="row"><div><span aria-hidden="true">👪</span> <b>{html.escape(w["label"])}</b><br><span class="muted">{html.escape(w["phone"])}</span></div>'
         f'<form method="post" action="/me/remove"><input type="hidden" name="phone" value="{html.escape(w["phone"])}">'
-        f'<button class="btn gray">Remove</button></form></div>'
+        f'<button class="btn gray" aria-label="Remove {html.escape(w["label"])} ({html.escape(w["phone"])})">Remove</button></form></div>'
         for w in ws
     )
-    note = f'<div class="card" style="background:#14301f">{html.escape(msg)}</div>' if msg else ""
+    note = f'<div class="card" role="status" style="background:#14301f">{html.escape(msg)}</div>' if msg else ""
     body = f"""
-<div class="row" style="border:0"><div class="muted">🛡️ FRAUD SHIELD</div>
-<div><a class="btn" style="padding:10px 16px;font-size:16px" href="https://t.me/{bot}">Open @{html.escape(bot)}</a>
-&nbsp;<a href="/logout">Log out</a></div></div>
+<header class="row" style="border:0"><div class="brand"><span aria-hidden="true">🛡️</span> FraudPakad</div>
+<nav aria-label="Account"><a class="btn" style="padding:10px 16px;font-size:16px" href="https://t.me/{bot}">Open @{html.escape(bot)}</a>
+&nbsp;<a class="tap" href="/logout">Log out</a></nav></header>
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
 <div><b>On a suspicious call right now?</b><br><span class="muted">We'll call your phone. Answer, then tap “Merge”.</span></div>
-<form method="post" action="/me/callme"><button class="btn red">📞 Call me now</button></form></div>
-<h1>Namaste {html.escape((u["name"] if u else "") or "")} 👋</h1>
+<form method="post" action="/me/callme"><button class="btn red"><span aria-hidden="true">📞</span> Call me now</button></form></div>
+<h1>Namaste {html.escape((u["name"] if u else "") or "")} <span aria-hidden="true">👋</span></h1>
 <p class="sub">Alerts are sent to you on Telegram by <b>@{html.escape(bot)}</b>.</p>
 {note}
 <h2>Numbers you protect</h2>
 <div class="card">{own}{rows or '<p class="muted">No family numbers yet.</p>'}
 <form class="add" method="post" action="/me/add">
-<input name="phone" placeholder="Parent's number, e.g. 98765 43210" required>
-<input name="label" placeholder="Name, e.g. Papa">
-<button class="btn">Add</button></form></div>
+<label>Parent's phone number<input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="e.g. 98765 43210" required></label>
+<label>Their name<input name="label" autocomplete="off" placeholder="e.g. Papa" maxlength="40"></label>
+<button class="btn">Add number</button></form></div>
 {number_block()}
 <p class="sub">Save this number in your parents' phones as “Fraud Shield” and show them the 3 steps:</p>
 {steps_block()}
