@@ -40,7 +40,7 @@ from config import (  # noqa: E402
 from accounts import tg_send  # noqa: E402
 
 claude = anthropic.AsyncAnthropic() if LLM_PROVIDER == "claude" else None
-http = httpx.AsyncClient(timeout=10)
+http = accounts.http  # one shared connection pool for Telegram, Twilio and Sarvam
 
 
 @asynccontextmanager
@@ -83,6 +83,19 @@ class Call:
 
 
 CALLS: dict[str, Call] = {}
+KEEP_ENDED_SEC = 3600  # ended calls stay visible on /live for an hour
+MAX_CALLS = 200  # hard cap so memory stays flat on a small box
+
+
+def prune_calls(now: float | None = None) -> None:
+    """Forget old ended calls; keeps memory bounded however long the server runs."""
+    now = now or time.time()
+    for sid in [s for s, c in CALLS.items() if c.status == "ended" and now - c.started > KEEP_ENDED_SEC]:
+        del CALLS[sid]
+    if len(CALLS) > MAX_CALLS:
+        ended = sorted((c for c in CALLS.values() if c.status == "ended"), key=lambda c: c.started)
+        for c in ended[: len(CALLS) - MAX_CALLS]:
+            del CALLS[c.sid]
 
 
 # ---------------------------------------------------------------- classifier
@@ -283,6 +296,7 @@ async def send_call_summary(call: Call) -> None:
 def start_call(sid: str, raw_caller: str) -> Call:
     call = CALLS.get(sid)
     if call is None:
+        prune_calls()
         call = Call(sid=sid, caller=accounts.normalize_phone(raw_caller) or raw_caller)
         CALLS[sid] = call
         call.loop_task = asyncio.create_task(classifier_loop(call))
@@ -294,7 +308,8 @@ async def end_call(call: Call) -> None:
     if call.status == "ended":
         return
     call.status = "ended"
-    if call.loop_task:
+    # The 15-min safety net calls us from inside the loop task; cancelling it would kill this very coroutine.
+    if call.loop_task and call.loop_task is not asyncio.current_task():
         call.loop_task.cancel()
     await classify(call)
     await send_call_summary(call)
@@ -560,7 +575,8 @@ async def simulate(request: Request) -> Response:
     if allowed is not None and caller not in allowed:
         return Response('{"error":"log in, and use one of your own or watched numbers as caller"}', 403,
                         media_type="application/json")
-    call = Call(sid=f"SIM{int(time.time())}", caller=caller)
+    prune_calls()
+    call = Call(sid=f"SIM{time.time_ns()}", caller=caller)
     call.segments = [l for l in body["transcript"].splitlines() if l.strip()]
     CALLS[call.sid] = call
     await classify(call)

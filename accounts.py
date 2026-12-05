@@ -32,13 +32,14 @@ BOT = {"username": ""}  # filled at startup by getMe
 
 
 def db() -> sqlite3.Connection:
-    conn = sqlite3.connect(config.DB_PATH)
+    conn = sqlite3.connect(config.DB_PATH, timeout=5)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db() -> None:
     with closing(db()) as c, c:
+        c.execute("PRAGMA journal_mode=WAL")  # readers don't block the writer
         c.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -106,12 +107,14 @@ def list_watches(chat_id: int) -> list[sqlite3.Row]:
 
 
 def numbers_of(chat_id: int) -> set[str]:
-    """Numbers whose calls this user may see: their own + the ones they watch."""
-    u = get_user(chat_id)
-    nums = {w["phone"] for w in list_watches(chat_id)}
-    if u and u["phone"]:
-        nums.add(u["phone"])
-    return nums
+    """Numbers whose calls this user may see: their own + the ones they watch (one query)."""
+    with closing(db()) as c:
+        rows = c.execute(
+            "SELECT phone FROM users WHERE chat_id=? AND phone IS NOT NULL "
+            "UNION SELECT phone FROM watches WHERE chat_id=?",
+            (chat_id, chat_id),
+        )
+        return {r["phone"] for r in rows}
 
 
 def recipients(caller: str) -> tuple[list[str], list[tuple[str, str]]]:
@@ -269,7 +272,17 @@ async def call_me(chat_id: int, requested: str = "") -> str:
     )
 
 
+def prune_tokens(now: float | None = None) -> None:
+    """Drop expired login tokens and stale call-me cooldowns so these dicts can't grow forever."""
+    now = now or time.time()
+    for t in [t for t, (_, exp) in LOGIN_TOKENS.items() if exp < now]:
+        del LOGIN_TOKENS[t]
+    for cid in [c for c, ts in LAST_CALLME.items() if now - ts > CALLME_COOLDOWN]:
+        del LAST_CALLME[cid]
+
+
 def login_link(chat_id: int) -> str:
+    prune_tokens()
     tok = secrets.token_urlsafe(16)
     LOGIN_TOKENS[tok] = (chat_id, time.time() + 600)
     return f"https://{config.PUBLIC_HOST}/auth/link?t={tok}"
